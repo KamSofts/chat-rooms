@@ -1,0 +1,8 @@
+Hide the Visual Warning Hint
+
+Open your Settings (Ctrl + , on Windows/Linux or Cmd + , on macOS).
+Search for Suggestion Actions.
+Uncheck TypeScript > Suggestion Actions: Enabled 
+    (or set "typescript.suggestionActions.enabled": false inside your settings.json file).
+Uncheck JavaScript > Suggestion Actions: Enabled 
+    (or set "javascript.suggestionActions.enabled": false inside your settings.json file).
