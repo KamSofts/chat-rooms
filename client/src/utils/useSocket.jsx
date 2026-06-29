@@ -4,7 +4,7 @@ import { JoinContext } from "./JoinContext";
 
 let socket = null;
 export const useSocket = () => {
-    const { setUserObj, setIsJoined, setRoomMembers } = useContext(JoinContext);
+    const { setUserObj, setIsJoined, setRoomMembers, setChats, chats } = useContext(JoinContext);
     const socketRef = useRef(null);
 
     const connectServer = (username, roomname) => {
@@ -19,16 +19,31 @@ export const useSocket = () => {
             setIsJoined(true);
         });
 
+        socket.on("chats", (msg) => {
+            console.log(msg);
+            const temp = chats.filter(c => c.room === msg.room);
+            setChats([msg, ...temp]);
+            // setChats((prev) => [msg, ...prev]);
+        })
+
         socket.on("roomMembers", (memberList) => {
             console.log(memberList);
             setRoomMembers(memberList);
         });
     };
 
+    const sendMessage = (room, user, text) => {
+        console.log(room, user, text);
+        if (text.trim()) {
+            socket.emit("sendMessage", { room, user, text });
+        }
+    };
+
     const disconnectServer = () => {
         setIsJoined(false);
         setUserObj(null);
         if (socket) {
+            socket.on("chats");
             socket.off("roomMembers");
             socket.disconnect();
             socket = null;
@@ -36,6 +51,6 @@ export const useSocket = () => {
     }
 
     return {
-        connectServer, disconnectServer
+        connectServer, disconnectServer, sendMessage
     };
 };

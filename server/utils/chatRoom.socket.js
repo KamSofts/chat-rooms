@@ -1,6 +1,7 @@
 const { getIO } = require("./socket");
 const { addUser, getRoomMembers, removeUser } = require("./users");
 
+let chat_id = 1;
 const chatRoom = () => {
     const io = getIO();
 
@@ -14,14 +15,43 @@ const chatRoom = () => {
             cb(null, userObj);
             console.log(userObj, "JOINED");
             socket.join(userObj.roomname);
-            io.to(userObj.roomname).emit("roomMembers", getRoomMembers(userObj.roomname));
+            io.to(userObj.roomname).emit("roomMembers",
+                getRoomMembers(userObj.roomname)
+            );
+            io.to(userObj.roomname).emit("chats",
+                {
+                    id: chat_id,
+                    auto: true,
+                    room: userObj.roomname,
+                    user: "System",
+                    text: `${userObj.username} joined`
+                }
+            );
+            chat_id++;
+        });
+
+        socket.on("sendMessage", ({ room, user, text }) => {
+            io.to(room).emit("chats", { id: chat_id, room, user, text });
+            chat_id++;
         });
 
         socket.on("disconnect", () => {
             const userObj = removeUser(socket.id);
-            if(userObj){
+            if (userObj) {
                 console.log(userObj, "LEFT");
-                io.to(userObj.roomname).emit("roomMembers", getRoomMembers(userObj.roomname));
+                io.to(userObj.roomname).emit("roomMembers",
+                    getRoomMembers(userObj.roomname)
+                );
+                io.to(userObj.roomname).emit("chats",
+                    {
+                        id: chat_id,
+                        auto: true,
+                        room: userObj.roomname,
+                        user: "System",
+                        text: `${userObj.username} left`
+                    }
+                );
+                chat_id++;
             }
         });
     });

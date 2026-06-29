@@ -28,17 +28,21 @@ const JoinChat = () => {
 
   return (
     <form onSubmit={handleJoin}>
-      <div style={{ "display": "block", "textAlign": "center" }}>
-        <h1>Join Chat</h1>
-        <div>
-          <label htmlFor="username">User Name : </label>
-          <input type="text" name="username" ref={refUserName} />
+      <div className="chat-container">
+        <div className="chat-header">
+          <h1>Join Chat</h1>
+          <div className="username-input">
+            <label htmlFor="username">User Name : </label>
+            <input type="text" name="username" ref={refUserName} />
+          </div>
+          <div className="username-input">
+            <label htmlFor="roomname">Room Name : </label>
+            <input type="text" name="roomname" ref={refRoomName} />
+          </div>
+          <div className="username-input">
+            <button type="submit">Join</button>
+          </div>
         </div>
-        <div>
-          <label htmlFor="roomname">Room Name : </label>
-          <input type="text" name="roomname" ref={refRoomName} />
-        </div>
-        <button type="submit">Join</button>
       </div>
     </form>
   );
